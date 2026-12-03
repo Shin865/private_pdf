@@ -31,7 +31,7 @@ export default function PageEditor() {
       setThumbnails(thumbs.thumbnails);
       setPageOrder(thumbs.thumbnails.map((t) => t.page));
     } catch (e: any) {
-      setError(e.message || 'Failed to load PDF');
+      setError(e.message || 'Gagal memuat PDF.');
     } finally {
       setLoadingThumbs(false);
     }
@@ -74,12 +74,12 @@ export default function PageEditor() {
       switch (mode) {
         case 'delete':
           if (selected.length === 0) {
-            setError('Select pages to delete');
+            setError('Pilih halaman yang ingin dihapus.');
             setLoading(false);
             return;
           }
           if (selected.length >= thumbnails.length) {
-            setError('Cannot delete all pages');
+            setError('Tidak dapat menghapus semua halaman.');
             setLoading(false);
             return;
           }
@@ -88,7 +88,7 @@ export default function PageEditor() {
 
         case 'extract':
           if (selected.length === 0) {
-            setError('Select pages to extract');
+            setError('Pilih halaman yang ingin diekstrak.');
             setLoading(false);
             return;
           }
@@ -98,7 +98,7 @@ export default function PageEditor() {
         case 'reorder':
           const isChanged = pageOrder.some((p, i) => p !== i + 1);
           if (!isChanged) {
-            setError('Page order has not changed');
+            setError('Urutan halaman belum berubah.');
             setLoading(false);
             return;
           }
@@ -112,7 +112,7 @@ export default function PageEditor() {
 
       setResult(res);
     } catch (e: any) {
-      setError(e.message || 'Operation failed');
+      setError(e.message || 'Operasi gagal dijalankan.');
     } finally {
       setLoading(false);
     }
@@ -128,9 +128,9 @@ export default function PageEditor() {
   };
 
   const modes: { value: EditorMode; label: string; icon: string; desc: string }[] = [
-    { value: 'delete', label: 'Delete Pages', icon: '🗑️', desc: 'Remove selected pages' },
-    { value: 'extract', label: 'Extract Pages', icon: '📤', desc: 'Save selected pages as new PDF' },
-    { value: 'reorder', label: 'Reorder Pages', icon: '↕️', desc: 'Change page order' },
+    { value: 'delete', label: 'Hapus Halaman', icon: '🗑️', desc: 'Hapus halaman yang dipilih' },
+    { value: 'extract', label: 'Ekstrak Halaman', icon: '📤', desc: 'Simpan halaman terpilih sebagai PDF baru' },
+    { value: 'reorder', label: 'Atur Ulang Halaman', icon: '↕️', desc: 'Ubah urutan halaman PDF' },
   ];
 
   return (
@@ -143,8 +143,8 @@ export default function PageEditor() {
             📑
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white m-0">Page Editor</h1>
-            <p className="text-sm text-[var(--color-dark-300)] m-0">Delete, extract, and reorder pages</p>
+            <h1 className="text-2xl font-bold text-white m-0">Editor Halaman</h1>
+            <p className="text-sm text-[var(--color-dark-300)] m-0">Hapus, ekstrak, dan atur ulang urutan halaman</p>
           </div>
         </div>
       </div>
@@ -155,13 +155,13 @@ export default function PageEditor() {
           onFilesSelected={handleFileSelected}
           accept=".pdf"
           multiple={false}
-          label="Drop a PDF file here to edit pages"
+          label="Seret dan letakkan berkas PDF di sini"
         />
       )}
 
       {loadingThumbs && (
         <div className="mt-6">
-          <ProgressBar progress={50} label="Loading PDF pages..." />
+          <ProgressBar progress={50} label="Memuat halaman PDF..." />
         </div>
       )}
 
@@ -178,17 +178,17 @@ export default function PageEditor() {
               </div>
               <div>
                 <p className="text-sm font-medium text-white m-0">{file.name}</p>
-                <p className="text-xs text-[var(--color-dark-400)] m-0">{thumbnails.length} pages • {formatFileSize(file.size)}</p>
+                <p className="text-xs text-[var(--color-dark-400)] m-0">{thumbnails.length} halaman • {formatFileSize(file.size)}</p>
               </div>
             </div>
             <button onClick={handleReset} className="text-xs text-[var(--color-dark-300)] hover:text-white transition-colors">
-              Change file
+              Ganti berkas
             </button>
           </div>
 
           {/* Mode Selection */}
           <div className="glass rounded-2xl p-6">
-            <h3 className="text-sm font-semibold text-white mb-4">Operation Mode</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Mode Operasi</h3>
             <div className="grid grid-cols-3 gap-3">
               {modes.map((m) => (
                 <button
@@ -215,10 +215,10 @@ export default function PageEditor() {
             <div className="glass rounded-2xl p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-white m-0">
-                  Select pages to {mode} ({selectedPages.size} selected)
+                  Pilih halaman untuk {mode === 'delete' ? 'dihapus' : 'diekstrak'} ({selectedPages.size} dipilih)
                 </h3>
                 <button onClick={selectAll} className="btn-secondary text-xs py-1.5 px-3">
-                  {selectedPages.size === thumbnails.length ? 'Deselect All' : 'Select All'}
+                  {selectedPages.size === thumbnails.length ? 'Batal Pilih Semua' : 'Pilih Semua'}
                 </button>
               </div>
               <div className="thumbnail-grid">
@@ -239,7 +239,7 @@ export default function PageEditor() {
           {mode === 'reorder' && (
             <div className="glass rounded-2xl p-6">
               <h3 className="text-sm font-semibold text-white mb-4">
-                Drag pages to reorder (or use arrows)
+                Gunakan tombol panah untuk mengatur ulang urutan halaman
               </h3>
               <div className="space-y-2">
                 {pageOrder.map((pageNum, index) => {
@@ -265,8 +265,8 @@ export default function PageEditor() {
 
                       {/* Page Info */}
                       <div className="flex-1">
-                        <p className="text-sm font-medium text-white m-0">Page {pageNum}</p>
-                        <p className="text-xs text-[var(--color-dark-400)] m-0">Position: {index + 1}</p>
+                        <p className="text-sm font-medium text-white m-0">Halaman {pageNum}</p>
+                        <p className="text-xs text-[var(--color-dark-400)] m-0">Posisi: {index + 1}</p>
                       </div>
 
                       {/* Move Buttons */}
@@ -302,9 +302,9 @@ export default function PageEditor() {
             {error && (
               <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400">{error}</div>
             )}
-            {loading && <ProgressBar progress={60} label="Processing..." />}
+            {loading && <ProgressBar progress={60} label="Sedang memproses..." />}
             <button onClick={handleApply} disabled={loading} className="btn-primary w-full mt-2">
-              {loading ? 'Processing...' : `Apply — ${modes.find((m) => m.value === mode)?.label}`}
+              {loading ? 'Sedang memproses...' : `Terapkan — ${modes.find((m) => m.value === mode)?.label}`}
             </button>
           </div>
         </div>
@@ -318,14 +318,14 @@ export default function PageEditor() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-1">Done!</h3>
+          <h3 className="text-lg font-semibold text-white mb-1">Selesai!</h3>
           <p className="text-sm text-[var(--color-dark-300)] mb-6">{formatFileSize(result.size)}</p>
           <div className="flex gap-3 justify-center">
             <button onClick={() => downloadFile(result.file_id, result.filename)} className="btn-primary">
-              ⬇ Download PDF
+              ⬇ Unduh PDF
             </button>
             <button onClick={handleReset} className="btn-secondary">
-              Edit Another
+              Edit Berkas Lain
             </button>
           </div>
         </div>

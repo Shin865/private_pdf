@@ -3,12 +3,12 @@ import type { ToolInfo } from '../types';
 
 const toolSections: { title: string; tools: ToolInfo[] }[] = [
   {
-    title: 'PDF Organizer',
+    title: 'Pengolah PDF',
     tools: [
       {
         id: 'merge',
-        name: 'Merge PDF',
-        description: 'Combine multiple PDF files into one document',
+        name: 'Gabungkan PDF',
+        description: 'Satukan beberapa berkas PDF menjadi satu dokumen',
         icon: '📄',
         path: '/merge',
         color: 'var(--color-accent-cyan)',
@@ -16,8 +16,8 @@ const toolSections: { title: string; tools: ToolInfo[] }[] = [
       },
       {
         id: 'split',
-        name: 'Split PDF',
-        description: 'Separate PDF into multiple files by page ranges',
+        name: 'Pisahkan PDF',
+        description: 'Pecah PDF menjadi beberapa berkas berdasarkan rentang halaman',
         icon: '✂️',
         path: '/split',
         color: 'var(--color-accent-violet)',
@@ -25,8 +25,8 @@ const toolSections: { title: string; tools: ToolInfo[] }[] = [
       },
       {
         id: 'compress',
-        name: 'Compress PDF',
-        description: 'Reduce PDF file size while maintaining quality',
+        name: 'Kompres PDF',
+        description: 'Perkecil ukuran berkas PDF dengan kualitas tetap terjaga',
         icon: '🗜️',
         path: '/compress',
         color: 'var(--color-accent-emerald)',
@@ -34,8 +34,8 @@ const toolSections: { title: string; tools: ToolInfo[] }[] = [
       },
       {
         id: 'rotate',
-        name: 'Rotate PDF',
-        description: 'Rotate PDF pages by 90°, 180°, or 270°',
+        name: 'Putar PDF',
+        description: 'Putar halaman PDF 90°, 180°, atau 270°',
         icon: '🔄',
         path: '/rotate',
         color: 'var(--color-accent-amber)',
@@ -43,8 +43,8 @@ const toolSections: { title: string; tools: ToolInfo[] }[] = [
       },
       {
         id: 'pages',
-        name: 'Page Editor',
-        description: 'Delete, extract, and reorder pages',
+        name: 'Editor Halaman',
+        description: 'Hapus, ekstrak, dan atur ulang urutan halaman',
         icon: '📑',
         path: '/pages',
         color: 'var(--color-accent-pink)',
@@ -52,22 +52,31 @@ const toolSections: { title: string; tools: ToolInfo[] }[] = [
       },
       {
         id: 'watermark',
-        name: 'Watermark',
-        description: 'Add text watermark to PDF pages',
+        name: 'Tanda Air',
+        description: 'Tambahkan teks tanda air ke halaman PDF',
         icon: '💧',
         path: '/watermark',
         color: 'var(--color-accent-rose)',
         gradient: 'from-rose-500/20 to-red-500/20',
       },
+      {
+        id: 'security',
+        name: 'Keamanan & Metadata',
+        description: 'Lindungi kata sandi, buka kunci, atau hapus metadata PDF',
+        icon: '🔒',
+        path: '/security',
+        color: 'var(--color-accent-amber)',
+        gradient: 'from-amber-500/20 to-orange-500/20',
+      },
     ],
   },
   {
-    title: 'Converter',
+    title: 'Konversi Dokumen',
     tools: [
       {
         id: 'pdf-to-image',
-        name: 'PDF → Image',
-        description: 'Convert PDF pages to JPG or PNG images',
+        name: 'PDF ke Gambar',
+        description: 'Ubah halaman PDF menjadi gambar PNG, JPG, atau WebP',
         icon: '🖼️',
         path: '/convert',
         color: 'var(--color-accent-cyan)',
@@ -75,8 +84,8 @@ const toolSections: { title: string; tools: ToolInfo[] }[] = [
       },
       {
         id: 'image-to-pdf',
-        name: 'Image → PDF',
-        description: 'Create PDF from JPG, PNG, or other images',
+        name: 'Gambar ke PDF & Office ke PDF',
+        description: 'Gabungkan gambar atau dokumen Office (DOCX/XLSX/PPTX) ke PDF',
         icon: '📷',
         path: '/convert',
         color: 'var(--color-accent-violet)',
@@ -84,8 +93,8 @@ const toolSections: { title: string; tools: ToolInfo[] }[] = [
       },
       {
         id: 'pdf-to-office',
-        name: 'PDF → Office',
-        description: 'Convert PDF to Word, Excel, PowerPoint, or Text',
+        name: 'PDF ke Office',
+        description: 'Konversi PDF ke Word (.docx), Excel (.xlsx), PowerPoint (.pptx), atau Teks',
         icon: '📋',
         path: '/pdf-to-office',
         color: 'var(--color-accent-emerald)',
@@ -94,12 +103,12 @@ const toolSections: { title: string; tools: ToolInfo[] }[] = [
     ],
   },
   {
-    title: 'OCR',
+    title: 'Pengenalan Teks (OCR)',
     tools: [
       {
         id: 'ocr',
-        name: 'OCR Tools',
-        description: 'Extract text from scanned PDFs and images',
+        name: 'Alat OCR',
+        description: 'Ekstrak teks dari PDF hasil scan dan gambar secara offline',
         icon: '🔍',
         path: '/ocr',
         color: 'var(--color-accent-rose)',
@@ -115,10 +124,10 @@ export default function Home() {
       {/* Hero Section */}
       <div className="text-center mb-12 pt-8">
         <h1 className="text-5xl font-extrabold mb-4 leading-tight">
-          <span className="gradient-text">PDF Toolbox</span>
+          <span className="gradient-text">PDF Tool Lokal</span>
         </h1>
         <p className="text-lg text-[var(--color-dark-200)] max-w-2xl mx-auto leading-relaxed">
-          All your PDF needs in one place.
+          Semua kebutuhan pengolahan dan konversi PDF Anda dalam satu tempat, 100% lokal dan privat.
         </p>
       </div>
 
@@ -161,7 +170,7 @@ export default function Home() {
 
                 {/* Arrow */}
                 <div className="mt-4 flex items-center gap-1 text-xs font-medium text-[var(--color-dark-400)] group-hover:text-[var(--color-accent-cyan)] transition-all">
-                  <span>Use tool</span>
+                  <span>Buka alat</span>
                   <svg
                     className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform"
                     fill="none"

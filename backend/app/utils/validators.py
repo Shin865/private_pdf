@@ -46,12 +46,29 @@ async def validate_upload_file(file: UploadFile, allowed_extensions: set = None)
     return content
 
 
-def validate_pdf_content(content: bytes) -> bool:
-    """Check if content is a valid PDF by checking magic bytes."""
+def validate_pdf_content(content: bytes, allow_encrypted: bool = False) -> bool:
+    """Check if content is a valid, non-corrupted PDF."""
     if not content or len(content) < 5:
-        raise HTTPException(status_code=400, detail="File is empty or too small")
-    if not content[:5] == b'%PDF-':
-        raise HTTPException(status_code=400, detail="File is not a valid PDF")
+        raise HTTPException(status_code=400, detail="File is empty or too small.")
+    if content[:5] != b'%PDF-':
+        raise HTTPException(status_code=400, detail="Unsupported or invalid file: missing PDF header.")
+    try:
+        import pymupdf as fitz
+        doc = fitz.open(stream=content, filetype="pdf")
+        try:
+            if (doc.is_encrypted or doc.needs_pass) and not allow_encrypted:
+                raise HTTPException(
+                    status_code=422,
+                    detail="PDF is password-protected. Please unlock the PDF before processing."
+                )
+            if len(doc) == 0 and not (doc.is_encrypted or doc.needs_pass):
+                raise HTTPException(status_code=400, detail="PDF contains 0 pages.")
+        finally:
+            doc.close()
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Corrupted or unreadable PDF file: {str(e)}")
     return True
 
 

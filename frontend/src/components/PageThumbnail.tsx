@@ -49,7 +49,7 @@ export default function PageThumbnail({
       <div className="aspect-[3/4] bg-white flex items-center justify-center overflow-hidden">
         <img
           src={thumbnail.data}
-          alt={`Page ${thumbnail.page}`}
+          alt={`Halaman ${thumbnail.page}`}
           className="w-full h-full object-contain"
           style={{ transform: `rotate(${rotation}deg)` }}
           draggable={false}
@@ -58,7 +58,7 @@ export default function PageThumbnail({
 
       {/* Page Number Badge */}
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-2">
-        <span className="text-xs font-medium text-white">Page {thumbnail.page}</span>
+        <span className="text-xs font-medium text-white">Halaman {thumbnail.page}</span>
       </div>
 
       {/* Selection Checkbox */}
@@ -90,7 +90,7 @@ export default function PageThumbnail({
                 onRotate(thumbnail.page, 90);
               }}
               className="p-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white transition-colors"
-              title="Rotate 90°"
+              title="Putar 90°"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -104,7 +104,7 @@ export default function PageThumbnail({
                 onDelete(thumbnail.page);
               }}
               className="p-1.5 rounded-lg bg-red-500/60 hover:bg-red-500/80 text-white transition-colors"
-              title="Delete page"
+              title="Hapus halaman"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

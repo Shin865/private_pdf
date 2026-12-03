@@ -6,7 +6,7 @@ import type { FileResult } from '../types';
 
 export default function Watermark() {
   const [file, setFile] = useState<File | null>(null);
-  const [text, setText] = useState('CONFIDENTIAL');
+  const [text, setText] = useState('RAHASIA');
   const [opacity, setOpacity] = useState(0.3);
   const [fontSize, setFontSize] = useState(50);
   const [rotation, setRotation] = useState(45);
@@ -23,7 +23,7 @@ export default function Watermark() {
 
   const handleApply = async () => {
     if (!file || !text.trim()) {
-      setError('Please provide a watermark text');
+      setError('Silakan masukkan teks tanda air.');
       return;
     }
     setLoading(true);
@@ -32,7 +32,7 @@ export default function Watermark() {
       const res = await addWatermark(file, text, { opacity, fontSize, rotation, position });
       setResult(res);
     } catch (e: any) {
-      setError(e.message || 'Failed to add watermark');
+      setError(e.message || 'Gagal menambahkan tanda air.');
     } finally {
       setLoading(false);
     }
@@ -45,11 +45,11 @@ export default function Watermark() {
   };
 
   const positions = [
-    { value: 'center', label: 'Center' },
-    { value: 'top-left', label: 'Top Left' },
-    { value: 'top-right', label: 'Top Right' },
-    { value: 'bottom-left', label: 'Bottom Left' },
-    { value: 'bottom-right', label: 'Bottom Right' },
+    { value: 'center', label: 'Tengah' },
+    { value: 'top-left', label: 'Kiri Atas' },
+    { value: 'top-right', label: 'Kanan Atas' },
+    { value: 'bottom-left', label: 'Kiri Bawah' },
+    { value: 'bottom-right', label: 'Kanan Bawah' },
   ];
 
   return (
@@ -62,8 +62,8 @@ export default function Watermark() {
             💧
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white m-0">Watermark</h1>
-            <p className="text-sm text-[var(--color-dark-300)] m-0">Add text watermark to PDF pages</p>
+            <h1 className="text-2xl font-bold text-white m-0">Tanda Air (Watermark)</h1>
+            <p className="text-sm text-[var(--color-dark-300)] m-0">Tambahkan teks tanda air ke halaman PDF</p>
           </div>
         </div>
       </div>
@@ -74,7 +74,7 @@ export default function Watermark() {
           onFilesSelected={handleFileSelected}
           accept=".pdf"
           multiple={false}
-          label="Drop a PDF file here to add watermark"
+          label="Seret dan letakkan berkas PDF di sini"
         />
       )}
 
@@ -95,30 +95,30 @@ export default function Watermark() {
               </div>
             </div>
             <button onClick={handleReset} className="text-xs text-[var(--color-dark-300)] hover:text-white transition-colors">
-              Change file
+              Ganti berkas
             </button>
           </div>
 
           {/* Watermark Settings */}
           <div className="glass rounded-2xl p-6">
-            <h3 className="text-sm font-semibold text-white mb-4">Watermark Settings</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Pengaturan Tanda Air</h3>
 
             <div className="space-y-5">
               {/* Text */}
               <div>
-                <label className="block text-xs text-[var(--color-dark-300)] mb-2">Watermark Text</label>
+                <label className="block text-xs text-[var(--color-dark-300)] mb-2">Teks Tanda Air</label>
                 <input
                   type="text"
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="Enter watermark text"
+                  placeholder="Masukkan teks tanda air"
                   className="w-full px-4 py-3 rounded-xl bg-[var(--color-dark-700)] border border-[var(--color-dark-500)] text-white text-sm focus:outline-none focus:border-[var(--color-accent-cyan)] transition-colors"
                 />
               </div>
 
               {/* Position */}
               <div>
-                <label className="block text-xs text-[var(--color-dark-300)] mb-2">Position</label>
+                <label className="block text-xs text-[var(--color-dark-300)] mb-2">Posisi</label>
                 <div className="flex flex-wrap gap-2">
                   {positions.map((p) => (
                     <button
@@ -139,7 +139,7 @@ export default function Watermark() {
               {/* Opacity */}
               <div>
                 <label className="block text-xs text-[var(--color-dark-300)] mb-2">
-                  Opacity: {Math.round(opacity * 100)}%
+                  Transparansi: {Math.round(opacity * 100)}%
                 </label>
                 <input
                   type="range"
@@ -155,7 +155,7 @@ export default function Watermark() {
               {/* Font Size */}
               <div>
                 <label className="block text-xs text-[var(--color-dark-300)] mb-2">
-                  Font Size: {fontSize}pt
+                  Ukuran Font: {fontSize}pt
                 </label>
                 <input
                   type="range"
@@ -171,7 +171,7 @@ export default function Watermark() {
               {/* Rotation */}
               <div>
                 <label className="block text-xs text-[var(--color-dark-300)] mb-2">
-                  Rotation: {rotation}°
+                  Rotasi: {rotation}°
                 </label>
                 <input
                   type="range"
@@ -187,7 +187,7 @@ export default function Watermark() {
 
             {/* Preview */}
             <div className="mt-6 p-8 rounded-xl bg-white/5 border border-[var(--color-dark-500)] relative overflow-hidden">
-              <div className="text-center text-[var(--color-dark-400)] text-xs mb-2">Preview</div>
+              <div className="text-center text-[var(--color-dark-400)] text-xs mb-2">Pratinjau</div>
               <div className="flex items-center justify-center h-40">
                 <span
                   className="text-[var(--color-dark-300)] font-bold whitespace-nowrap"
@@ -197,7 +197,7 @@ export default function Watermark() {
                     transform: `rotate(-${rotation}deg)`,
                   }}
                 >
-                  {text || 'Watermark'}
+                  {text || 'Tanda Air'}
                 </span>
               </div>
             </div>
@@ -208,9 +208,9 @@ export default function Watermark() {
             {error && (
               <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400">{error}</div>
             )}
-            {loading && <ProgressBar progress={60} label="Adding watermark..." />}
+            {loading && <ProgressBar progress={60} label="Menambahkan tanda air..." />}
             <button onClick={handleApply} disabled={loading || !text.trim()} className="btn-primary w-full mt-2">
-              {loading ? 'Applying...' : 'Add Watermark'}
+              {loading ? 'Menerapkan...' : 'Tambahkan Tanda Air'}
             </button>
           </div>
         </div>
@@ -224,14 +224,14 @@ export default function Watermark() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-1">Watermark Added!</h3>
+          <h3 className="text-lg font-semibold text-white mb-1">Tanda Air Berhasil Ditambahkan!</h3>
           <p className="text-sm text-[var(--color-dark-300)] mb-6">{formatFileSize(result.size)}</p>
           <div className="flex gap-3 justify-center">
             <button onClick={() => downloadFile(result.file_id, result.filename)} className="btn-primary">
-              ⬇ Download PDF
+              ⬇ Unduh PDF
             </button>
             <button onClick={handleReset} className="btn-secondary">
-              Add Another
+              Proses Berkas Lain
             </button>
           </div>
         </div>

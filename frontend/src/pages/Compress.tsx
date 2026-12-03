@@ -38,9 +38,9 @@ export default function Compress() {
   };
 
   const qualityOptions = [
-    { value: 'low' as const, label: 'Maximum', desc: 'Smallest file size', icon: '🗜️' },
-    { value: 'medium' as const, label: 'Balanced', desc: 'Good quality & size', icon: '⚖️' },
-    { value: 'high' as const, label: 'Minimum', desc: 'Best quality', icon: '✨' },
+    { value: 'low' as const, label: 'Maksimal', desc: 'Ukuran paling kecil', icon: '🗜️' },
+    { value: 'medium' as const, label: 'Seimbang', desc: 'Kualitas & ukuran seimbang', icon: '⚖️' },
+    { value: 'high' as const, label: 'Minimal', desc: 'Kualitas terbaik', icon: '✨' },
   ];
 
   return (
@@ -53,8 +53,8 @@ export default function Compress() {
             🗜️
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white m-0">Compress PDF</h1>
-            <p className="text-sm text-[var(--color-dark-300)] m-0">Reduce PDF file size while maintaining quality</p>
+            <h1 className="text-2xl font-bold text-white m-0">Kompres PDF</h1>
+            <p className="text-sm text-[var(--color-dark-300)] m-0">Perkecil ukuran berkas PDF dengan kualitas tetap terjaga</p>
           </div>
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function Compress() {
           onFilesSelected={handleFileSelected}
           accept=".pdf"
           multiple={false}
-          label="Drop a PDF file here to compress"
+          label="Seret dan letakkan berkas PDF di sini"
         />
       )}
 
@@ -86,13 +86,13 @@ export default function Compress() {
               </div>
             </div>
             <button onClick={handleReset} className="text-xs text-[var(--color-dark-300)] hover:text-white transition-colors">
-              Change file
+              Ganti berkas
             </button>
           </div>
 
           {/* Quality Selection */}
           <div className="glass rounded-2xl p-6">
-            <h3 className="text-sm font-semibold text-white mb-4">Compression Level</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Tingkat Kompresi</h3>
             <div className="grid grid-cols-3 gap-3">
               {qualityOptions.map((opt) => (
                 <button
@@ -119,9 +119,9 @@ export default function Compress() {
             {error && (
               <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400">{error}</div>
             )}
-            {loading && <ProgressBar progress={60} label="Compressing PDF..." />}
+            {loading && <ProgressBar progress={60} label="Mengompres PDF..." />}
             <button onClick={handleCompress} disabled={loading} className="btn-primary w-full mt-2">
-              {loading ? 'Compressing...' : 'Compress PDF'}
+              {loading ? 'Mengompres...' : 'Kompres PDF'}
             </button>
           </div>
         </div>
@@ -136,21 +136,21 @@ export default function Compress() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-white mb-1">Compression Complete!</h3>
+            <h3 className="text-lg font-semibold text-white mb-1">Kompresi Selesai!</h3>
           </div>
 
           {/* Size Comparison */}
           <div className="grid grid-cols-3 gap-4 mb-6">
             <div className="text-center p-4 rounded-xl bg-[var(--color-dark-700)]">
-              <p className="text-xs text-[var(--color-dark-400)] mb-1 m-0">Original</p>
+              <p className="text-xs text-[var(--color-dark-400)] mb-1 m-0">Ukuran Awal</p>
               <p className="text-lg font-bold text-white m-0">{formatFileSize(result.original_size)}</p>
             </div>
             <div className="text-center p-4 rounded-xl bg-[var(--color-dark-700)]">
-              <p className="text-xs text-[var(--color-dark-400)] mb-1 m-0">Compressed</p>
+              <p className="text-xs text-[var(--color-dark-400)] mb-1 m-0">Setelah Kompresi</p>
               <p className="text-lg font-bold text-[var(--color-accent-emerald)] m-0">{formatFileSize(result.compressed_size)}</p>
             </div>
             <div className="text-center p-4 rounded-xl bg-[var(--color-dark-700)]">
-              <p className="text-xs text-[var(--color-dark-400)] mb-1 m-0">Reduction</p>
+              <p className="text-xs text-[var(--color-dark-400)] mb-1 m-0">Penghematan</p>
               <p className="text-lg font-bold text-[var(--color-accent-cyan)] m-0">{result.reduction_percent}%</p>
             </div>
           </div>
@@ -168,16 +168,16 @@ export default function Compress() {
               </div>
             </div>
             <p className="text-xs text-[var(--color-dark-400)] text-center m-0">
-              File size reduced by {result.reduction_percent}%
+              Ukuran berkas berkurang sebesar {result.reduction_percent}%
             </p>
           </div>
 
           <div className="flex gap-3 justify-center">
             <button onClick={() => downloadFile(result.file_id, result.filename)} className="btn-primary">
-              ⬇ Download Compressed PDF
+              ⬇ Unduh PDF Terkompres
             </button>
             <button onClick={handleReset} className="btn-secondary">
-              Compress Another
+              Kompres Berkas Lain
             </button>
           </div>
         </div>

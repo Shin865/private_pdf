@@ -30,7 +30,7 @@ export default function Merge() {
 
   const handleMerge = async () => {
     if (files.length < 2) {
-      setError('At least 2 PDF files are required');
+      setError('Minimal 2 berkas PDF diperlukan untuk digabungkan.');
       return;
     }
     setLoading(true);
@@ -39,7 +39,7 @@ export default function Merge() {
       const res = await mergePdfs(files);
       setResult(res);
     } catch (e: any) {
-      setError(e.message || 'Merge failed');
+      setError(e.message || 'Gagal menggabungkan PDF.');
     } finally {
       setLoading(false);
     }
@@ -67,8 +67,8 @@ export default function Merge() {
             📄
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white m-0">Merge PDF</h1>
-            <p className="text-sm text-[var(--color-dark-300)] m-0">Combine multiple PDF files into one document</p>
+            <h1 className="text-2xl font-bold text-white m-0">Gabungkan PDF</h1>
+            <p className="text-sm text-[var(--color-dark-300)] m-0">Satukan beberapa berkas PDF menjadi satu dokumen</p>
           </div>
         </div>
       </div>
@@ -80,8 +80,8 @@ export default function Merge() {
           accept=".pdf"
           multiple={true}
           maxFiles={20}
-          label="Drop PDF files here to merge"
-          description="Select multiple PDF files to combine"
+          label="Seret dan letakkan berkas PDF di sini"
+          description="Pilih beberapa berkas PDF untuk digabungkan"
         />
       )}
 
@@ -90,9 +90,9 @@ export default function Merge() {
         <div className="mt-6 glass rounded-2xl overflow-hidden">
           <div className="p-4 border-b border-[var(--color-dark-600)]">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white m-0">{files.length} files selected</h3>
+              <h3 className="text-sm font-semibold text-white m-0">{files.length} berkas dipilih</h3>
               <button onClick={handleReset} className="text-xs text-[var(--color-dark-300)] hover:text-white transition-colors">
-                Clear all
+                Hapus semua
               </button>
             </div>
           </div>
@@ -162,13 +162,13 @@ export default function Merge() {
                 {error}
               </div>
             )}
-            {loading && <ProgressBar progress={50} label="Merging PDFs..." />}
+            {loading && <ProgressBar progress={50} label="Menggabungkan PDF..." />}
             <button
               onClick={handleMerge}
               disabled={files.length < 2 || loading}
               className="btn-primary w-full mt-2"
             >
-              {loading ? 'Merging...' : `Merge ${files.length} PDF Files`}
+              {loading ? 'Menggabungkan...' : `Gabungkan ${files.length} Berkas PDF`}
             </button>
           </div>
         </div>
@@ -182,16 +182,16 @@ export default function Merge() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-1">Merge Complete!</h3>
+          <h3 className="text-lg font-semibold text-white mb-1">Penggabungan Selesai!</h3>
           <p className="text-sm text-[var(--color-dark-300)] mb-6">
-            {files.length} files merged • {formatFileSize(result.size)}
+            {files.length} berkas digabungkan • {formatFileSize(result.size)}
           </p>
           <div className="flex gap-3 justify-center">
             <button onClick={handleDownload} className="btn-primary">
-              ⬇ Download PDF
+              ⬇ Unduh PDF
             </button>
             <button onClick={handleReset} className="btn-secondary">
-              Merge More
+              Gabungkan Lagi
             </button>
           </div>
         </div>

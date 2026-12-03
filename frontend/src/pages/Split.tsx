@@ -26,7 +26,7 @@ export default function Split() {
       const thumbs = await getThumbnails(f);
       setThumbnails(thumbs.thumbnails);
     } catch (e: any) {
-      setError(e.message || 'Failed to load PDF');
+      setError(e.message || 'Gagal memuat PDF.');
     } finally {
       setLoadingThumbs(false);
     }
@@ -58,7 +58,7 @@ export default function Split() {
       const res = await splitPdf(file, ranges);
       setResult(res);
     } catch (e: any) {
-      setError(e.message || 'Split failed');
+      setError(e.message || 'Gagal memisahkan PDF.');
     } finally {
       setLoading(false);
     }
@@ -82,8 +82,8 @@ export default function Split() {
             ✂️
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white m-0">Split PDF</h1>
-            <p className="text-sm text-[var(--color-dark-300)] m-0">Separate PDF into multiple files</p>
+            <h1 className="text-2xl font-bold text-white m-0">Pisahkan PDF</h1>
+            <p className="text-sm text-[var(--color-dark-300)] m-0">Pecah PDF menjadi beberapa berkas terpisah</p>
           </div>
         </div>
       </div>
@@ -94,15 +94,15 @@ export default function Split() {
           onFilesSelected={handleFileSelected}
           accept=".pdf"
           multiple={false}
-          label="Drop a PDF file here to split"
-          description="Select a PDF file to separate into multiple files"
+          label="Seret dan letakkan berkas PDF di sini"
+          description="Pilih berkas PDF yang ingin dipisahkan"
         />
       )}
 
       {/* Loading Thumbnails */}
       {loadingThumbs && (
         <div className="mt-6">
-          <ProgressBar progress={50} label="Loading PDF pages..." />
+          <ProgressBar progress={50} label="Memuat halaman PDF..." />
         </div>
       )}
 
@@ -119,17 +119,17 @@ export default function Split() {
               </div>
               <div>
                 <p className="text-sm font-medium text-white m-0">{file.name}</p>
-                <p className="text-xs text-[var(--color-dark-400)] m-0">{thumbnails.length} pages • {formatFileSize(file.size)}</p>
+                <p className="text-xs text-[var(--color-dark-400)] m-0">{thumbnails.length} halaman • {formatFileSize(file.size)}</p>
               </div>
             </div>
             <button onClick={handleReset} className="text-xs text-[var(--color-dark-300)] hover:text-white transition-colors">
-              Change file
+              Ganti berkas
             </button>
           </div>
 
           {/* Page Thumbnails */}
           <div className="glass rounded-2xl p-6">
-            <h3 className="text-sm font-semibold text-white mb-4">PDF Pages</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Pratinjau Halaman PDF</h3>
             <div className="thumbnail-grid">
               {thumbnails.map((thumb) => (
                 <PageThumbnail key={thumb.page} thumbnail={thumb} showControls={false} />
@@ -139,7 +139,7 @@ export default function Split() {
 
           {/* Split Options */}
           <div className="glass rounded-2xl p-6">
-            <h3 className="text-sm font-semibold text-white mb-4">Split Mode</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Mode Pemisahan</h3>
             <div className="flex gap-3 mb-4">
               <button
                 onClick={() => setSplitMode('each')}
@@ -149,7 +149,7 @@ export default function Split() {
                     : 'bg-[var(--color-dark-700)] text-[var(--color-dark-300)] border border-transparent hover:border-[var(--color-dark-400)]'
                 }`}
               >
-                Every page separately
+                Setiap halaman terpisah
               </button>
               <button
                 onClick={() => setSplitMode('range')}
@@ -159,14 +159,14 @@ export default function Split() {
                     : 'bg-[var(--color-dark-700)] text-[var(--color-dark-300)] border border-transparent hover:border-[var(--color-dark-400)]'
                 }`}
               >
-                Custom ranges
+                Rentang halaman khusus
               </button>
             </div>
 
             {splitMode === 'range' && (
               <div className="mb-4">
                 <label className="block text-xs text-[var(--color-dark-300)] mb-2">
-                  Page ranges (e.g., 1-3, 4-6, 7-10)
+                  Rentang halaman (contoh: 1-3, 4-6, 7-10)
                 </label>
                 <input
                   type="text"
@@ -183,9 +183,9 @@ export default function Split() {
                 {error}
               </div>
             )}
-            {loading && <ProgressBar progress={50} label="Splitting PDF..." />}
+            {loading && <ProgressBar progress={50} label="Memisahkan PDF..." />}
             <button onClick={handleSplit} disabled={loading || (splitMode === 'range' && !rangeInput)} className="btn-primary w-full mt-2">
-              {loading ? 'Splitting...' : 'Split PDF'}
+              {loading ? 'Memisahkan...' : 'Pisahkan PDF'}
             </button>
           </div>
         </div>
@@ -200,8 +200,8 @@ export default function Split() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-white mb-1">Split Complete!</h3>
-            <p className="text-sm text-[var(--color-dark-300)]">{result.files.length} files created</p>
+            <h3 className="text-lg font-semibold text-white mb-1">Pemisahan Selesai!</h3>
+            <p className="text-sm text-[var(--color-dark-300)]">{result.files.length} berkas dibuat</p>
           </div>
 
           <div className="space-y-2 mb-6">
@@ -215,13 +215,13 @@ export default function Split() {
                   onClick={() => downloadFile(f.file_id, f.filename)}
                   className="btn-secondary text-xs py-1.5 px-3"
                 >
-                  ⬇ Download
+                  ⬇ Unduh
                 </button>
               </div>
             ))}
           </div>
 
-          <button onClick={handleReset} className="btn-secondary w-full">Split Another PDF</button>
+          <button onClick={handleReset} className="btn-secondary w-full">Pisahkan PDF Lain</button>
         </div>
       )}
     </div>

@@ -14,8 +14,8 @@ export default function FileUpload({
   accept = '.pdf',
   multiple = false,
   maxFiles = 20,
-  label = 'Drop your files here',
-  description = 'or click to browse',
+  label = 'Seret dan letakkan berkas di sini',
+  description = 'atau klik untuk menelusuri komputer',
 }: FileUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -118,12 +118,12 @@ export default function FileUpload({
           handleClick();
         }}
       >
-        Browse Files
+        Telusuri Berkas
       </button>
 
       <p className="text-xs text-[var(--color-dark-400)] mt-4">
-        Accepted: {accept} • Max: 500 MB
-        {multiple && ` • Up to ${maxFiles} files`}
+        Format didukung: {accept} • Maks: 500 MB
+        {multiple && ` • Hingga ${maxFiles} berkas`}
       </p>
     </div>
   );

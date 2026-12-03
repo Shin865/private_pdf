@@ -10,6 +10,8 @@ import Convert from './pages/Convert';
 import Watermark from './pages/Watermark';
 import PdfToOffice from './pages/PdfToOffice';
 import OcrPage from './pages/OcrPage';
+import SecurityTools from './pages/SecurityTools';
+import HistoryPage from './pages/HistoryPage';
 
 function App() {
   return (
@@ -26,6 +28,8 @@ function App() {
           <Route path="/watermark" element={<Watermark />} />
           <Route path="/pdf-to-office" element={<PdfToOffice />} />
           <Route path="/ocr" element={<OcrPage />} />
+          <Route path="/security" element={<SecurityTools />} />
+          <Route path="/riwayat" element={<HistoryPage />} />
         </Routes>
       </Layout>
     </BrowserRouter>

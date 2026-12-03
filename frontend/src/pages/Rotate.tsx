@@ -28,7 +28,7 @@ export default function Rotate() {
       const thumbs = await getThumbnails(f);
       setThumbnails(thumbs.thumbnails);
     } catch (e: any) {
-      setError(e.message || 'Failed to load PDF');
+      setError(e.message || 'Gagal memuat PDF.');
     } finally {
       setLoadingThumbs(false);
     }
@@ -75,7 +75,7 @@ export default function Rotate() {
     // Find pages that have rotation
     const rotatedEntries = Object.entries(rotations).filter(([, angle]) => angle !== 0);
     if (rotatedEntries.length === 0) {
-      setError('No pages have been rotated');
+      setError('Belum ada halaman yang diputar.');
       return;
     }
 
@@ -100,7 +100,7 @@ export default function Rotate() {
 
       if (res) setResult(res);
     } catch (e: any) {
-      setError(e.message || 'Rotation failed');
+      setError(e.message || 'Gagal memutar halaman.');
     } finally {
       setLoading(false);
     }
@@ -125,8 +125,8 @@ export default function Rotate() {
             🔄
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white m-0">Rotate PDF</h1>
-            <p className="text-sm text-[var(--color-dark-300)] m-0">Rotate pages by 90°, 180°, or 270°</p>
+            <h1 className="text-2xl font-bold text-white m-0">Putar PDF</h1>
+            <p className="text-sm text-[var(--color-dark-300)] m-0">Putar halaman PDF 90°, 180°, atau 270°</p>
           </div>
         </div>
       </div>
@@ -137,14 +137,14 @@ export default function Rotate() {
           onFilesSelected={handleFileSelected}
           accept=".pdf"
           multiple={false}
-          label="Drop a PDF file here to rotate pages"
+          label="Seret dan letakkan berkas PDF di sini"
         />
       )}
 
       {/* Loading */}
       {loadingThumbs && (
         <div className="mt-6">
-          <ProgressBar progress={50} label="Loading PDF pages..." />
+          <ProgressBar progress={50} label="Memuat halaman PDF..." />
         </div>
       )}
 
@@ -162,13 +162,13 @@ export default function Rotate() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-white m-0">{file.name}</p>
-                  <p className="text-xs text-[var(--color-dark-400)] m-0">{thumbnails.length} pages</p>
+                  <p className="text-xs text-[var(--color-dark-400)] m-0">{thumbnails.length} halaman</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
                 <button onClick={selectAll} className="btn-secondary text-xs py-1.5 px-3">
-                  {selectedPages.size === thumbnails.length ? 'Deselect All' : 'Select All'}
+                  {selectedPages.size === thumbnails.length ? 'Batal Pilih Semua' : 'Pilih Semua'}
                 </button>
                 <button onClick={() => rotateSelected(90)} className="btn-secondary text-xs py-1.5 px-3">
                   ↻ 90°
@@ -180,7 +180,7 @@ export default function Rotate() {
                   ↻ 270°
                 </button>
                 <button onClick={handleReset} className="text-xs text-[var(--color-dark-300)] hover:text-white transition-colors ml-2">
-                  Change file
+                  Ganti berkas
                 </button>
               </div>
             </div>
@@ -189,7 +189,7 @@ export default function Rotate() {
           {/* Thumbnails */}
           <div className="glass rounded-2xl p-6">
             <h3 className="text-sm font-semibold text-white mb-4">
-              Click pages to select, then use rotation buttons above — or rotate individual pages
+              Klik halaman untuk memilih lalu gunakan tombol putar di atas — atau putar tiap halaman langsung
             </h3>
             <div className="thumbnail-grid">
               {thumbnails.map((thumb) => (
@@ -211,13 +211,13 @@ export default function Rotate() {
             {error && (
               <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400">{error}</div>
             )}
-            {loading && <ProgressBar progress={60} label="Applying rotations..." />}
+            {loading && <ProgressBar progress={60} label="Menerapkan rotasi..." />}
             <button
               onClick={handleApply}
               disabled={loading || Object.values(rotations).every((v) => v === 0)}
               className="btn-primary w-full mt-2"
             >
-              {loading ? 'Applying...' : 'Apply Rotations'}
+              {loading ? 'Menerapkan...' : 'Terapkan Rotasi'}
             </button>
           </div>
         </div>
@@ -231,14 +231,14 @@ export default function Rotate() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-1">Rotation Applied!</h3>
+          <h3 className="text-lg font-semibold text-white mb-1">Rotasi Berhasil Diterapkan!</h3>
           <p className="text-sm text-[var(--color-dark-300)] mb-6">{formatFileSize(result.size)}</p>
           <div className="flex gap-3 justify-center">
             <button onClick={() => downloadFile(result.file_id, result.filename)} className="btn-primary">
-              ⬇ Download PDF
+              ⬇ Unduh PDF
             </button>
             <button onClick={handleReset} className="btn-secondary">
-              Rotate Another
+              Putar Berkas Lain
             </button>
           </div>
         </div>

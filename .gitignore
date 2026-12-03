@@ -44,8 +44,13 @@ env.bak/
 venv.bak/
 
 # ==========================================
-# Testing, Coverage & Linters
+# Testing, Sample Files, Coverage & Linters
 # ==========================================
+backend/test_*.py
+backend/test*.pdf
+backend/tests/
+test_data/
+test_output/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -62,6 +67,9 @@ htmlcov/
 # ==========================================
 backend/temp/*
 !backend/temp/.gitkeep
+backend/temp/upload/
+backend/temp/processing/
+backend/temp/output/
 *.tmp
 *.temp
 *.bak

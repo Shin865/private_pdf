@@ -4,12 +4,14 @@
  */
 import type {
   PdfInfo,
+  PdfAnalysis,
   ThumbnailsResponse,
   FileResult,
   SplitResult,
   CompressResult,
   ConvertResult,
   OfficeConvertResult,
+  OfficeToPdfResult,
   OcrPdfResult,
   OcrImageResult,
   OcrStatus,
@@ -138,37 +140,119 @@ export async function pdfToImage(
   file: File,
   format = 'jpg',
   dpi = 150,
-  pages?: number[]
+  pages?: number[],
+  options: { quality?: number; transparent?: boolean; asZip?: boolean; signal?: AbortSignal } = {}
 ): Promise<ConvertResult> {
   const form = new FormData();
   form.append('file', file);
   form.append('format', format);
   form.append('dpi', String(dpi));
   if (pages) form.append('pages', JSON.stringify(pages));
-  const res = await fetch(`${API_BASE}/convert/pdf-to-image`, { method: 'POST', body: form });
+  if (options.quality !== undefined) form.append('quality', String(options.quality));
+  if (options.transparent !== undefined) form.append('transparent', String(options.transparent));
+  if (options.asZip !== undefined) form.append('as_zip', String(options.asZip));
+  const res = await fetch(`${API_BASE}/convert/pdf-to-image`, {
+    method: 'POST',
+    body: form,
+    signal: options.signal,
+  });
   return handleResponse<ConvertResult>(res);
 }
 
-export async function imageToPdf(files: File[]): Promise<FileResult> {
+export async function imageToPdf(
+  files: File[],
+  options: {
+    pageSize?: string;
+    orientation?: string;
+    marginPt?: number;
+    imageFit?: string;
+    rotations?: number[];
+    signal?: AbortSignal;
+  } = {}
+): Promise<FileResult> {
   const form = new FormData();
   files.forEach((f) => form.append('files', f));
-  const res = await fetch(`${API_BASE}/convert/image-to-pdf`, { method: 'POST', body: form });
+  if (options.pageSize) form.append('page_size', options.pageSize);
+  if (options.orientation) form.append('orientation', options.orientation);
+  if (options.marginPt !== undefined) form.append('margin_pt', String(options.marginPt));
+  if (options.imageFit) form.append('image_fit', options.imageFit);
+  if (options.rotations) form.append('rotations', JSON.stringify(options.rotations));
+  const res = await fetch(`${API_BASE}/convert/image-to-pdf`, {
+    method: 'POST',
+    body: form,
+    signal: options.signal,
+  });
   return handleResponse<FileResult>(res);
 }
 
-/* ===== PDF → Office Conversions ===== */
+/* ===== PDF → Office & Analysis Conversions ===== */
+
+export async function analyzePdf(file: File, signal?: AbortSignal): Promise<PdfAnalysis> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`${API_BASE}/convert/analyze`, { method: 'POST', body: form, signal });
+  return handleResponse<PdfAnalysis>(res);
+}
 
 export async function pdfToWord(
   file: File,
-  options: { mode?: string; extractImages?: boolean; detectTables?: boolean } = {}
+  options: {
+    mode?: string;
+    extractImages?: boolean;
+    detectTables?: boolean;
+    ocrLanguages?: string;
+    signal?: AbortSignal;
+  } = {}
 ): Promise<OfficeConvertResult> {
   const form = new FormData();
   form.append('file', file);
-  form.append('mode', options.mode || 'preserve_layout');
+  form.append('mode', options.mode || 'auto');
   form.append('extract_images', String(options.extractImages ?? true));
   form.append('detect_tables', String(options.detectTables ?? true));
-  const res = await fetch(`${API_BASE}/convert/pdf-to-word`, { method: 'POST', body: form });
+  if (options.ocrLanguages) form.append('ocr_languages', options.ocrLanguages);
+  const res = await fetch(`${API_BASE}/convert/pdf-to-word`, {
+    method: 'POST',
+    body: form,
+    signal: options.signal,
+  });
   return handleResponse<OfficeConvertResult>(res);
+}
+
+export async function officeToPdf(file: File, signal?: AbortSignal): Promise<OfficeToPdfResult> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`${API_BASE}/convert/office-to-pdf`, { method: 'POST', body: form, signal });
+  return handleResponse<OfficeToPdfResult>(res);
+}
+
+export async function protectPdf(
+  file: File,
+  password: string,
+  options: { allowPrint?: boolean; allowCopy?: boolean; allowModify?: boolean } = {}
+): Promise<FileResult> {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('password', password);
+  form.append('allow_print', String(options.allowPrint ?? true));
+  form.append('allow_copy', String(options.allowCopy ?? false));
+  form.append('allow_modify', String(options.allowModify ?? false));
+  const res = await fetch(`${API_BASE}/pdf/protect`, { method: 'POST', body: form });
+  return handleResponse<FileResult>(res);
+}
+
+export async function unlockPdf(file: File, password: string): Promise<FileResult> {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('password', password);
+  const res = await fetch(`${API_BASE}/pdf/unlock`, { method: 'POST', body: form });
+  return handleResponse<FileResult>(res);
+}
+
+export async function removePdfMetadata(file: File): Promise<FileResult> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`${API_BASE}/pdf/remove-metadata`, { method: 'POST', body: form });
+  return handleResponse<FileResult>(res);
 }
 
 export async function pdfToExcel(

@@ -314,19 +314,20 @@ def add_watermark(
             x = rect.width / 2
             y = rect.height / 2
 
-        # Insert the watermark text with morph for rotation
+        # Center text around (x, y) and rotate around that center pivot
+        text_width = fitz.get_text_length(text, fontsize=font_size, fontname="helv")
+        pivot = fitz.Point(x, y)
+        text_origin = fitz.Point(x - text_width / 2, y + font_size * 0.35)
         mat = fitz.Matrix(-rotation)
-        text_point = fitz.Point(x, y)
-        
-        # Apply with opacity and rotation
+
         page.insert_text(
-            text_point, 
-            text, 
-            fontsize=font_size, 
-            fontname="helv", 
-            color=color, 
-            fill_opacity=opacity, 
-            morph=(text_point, mat)
+            text_origin,
+            text,
+            fontsize=font_size,
+            fontname="helv",
+            color=color,
+            fill_opacity=opacity,
+            morph=(pivot, mat),
         )
 
     output = doc.tobytes(deflate=True, garbage=4)
@@ -407,3 +408,136 @@ def render_page_thumbnail(pdf_bytes: bytes, page_number: int, width: int = 200) 
 
     doc.close()
     return img_bytes
+
+
+def protect_pdf(
+    pdf_bytes: bytes,
+    user_password: str,
+    owner_password: Optional[str] = None,
+    allow_print: bool = True,
+    allow_copy: bool = False,
+    allow_modify: bool = False,
+) -> bytes:
+    """Encrypt a PDF with password protection and permissions using pikepdf."""
+    if not user_password:
+        raise ValueError("Password cannot be empty")
+    import pikepdf
+
+    owner_pw = owner_password or user_password
+    perms = pikepdf.Permissions(
+        print_lowres=allow_print,
+        print_highres=allow_print,
+        extract=allow_copy,
+        modify_assembly=allow_modify,
+        modify_form=allow_modify,
+        modify_annotation=allow_modify,
+        modify_other=allow_modify,
+    )
+    with pikepdf.open(io.BytesIO(pdf_bytes)) as pdf:
+        out = io.BytesIO()
+        pdf.save(
+            out,
+            encryption=pikepdf.Encryption(
+                user=user_password,
+                owner=owner_pw,
+                R=6,
+                allow=perms,
+            ),
+        )
+        return out.getvalue()
+
+
+def unlock_pdf(pdf_bytes: bytes, password: str) -> bytes:
+    """Decrypt a password-protected PDF using pikepdf."""
+    import pikepdf
+
+    try:
+        with pikepdf.open(io.BytesIO(pdf_bytes), password=password) as pdf:
+            out = io.BytesIO()
+            pdf.save(out)
+            return out.getvalue()
+    except pikepdf.PasswordError:
+        raise ValueError("Incorrect password for this PDF.")
+
+
+def crop_pdf(
+    pdf_bytes: bytes,
+    left: float = 0,
+    top: float = 0,
+    right: float = 0,
+    bottom: float = 0,
+    pages: Optional[list[int]] = None,
+) -> bytes:
+    """Crop PDF pages by inset margins (in points) from each edge."""
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        total = len(doc)
+        target_pages = pages if pages else list(range(1, total + 1))
+        for p in target_pages:
+            if p < 1 or p > total:
+                raise ValueError(f"Page {p} out of range. PDF has {total} pages.")
+            page = doc[p - 1]
+            mb = page.mediabox
+            new_rect = fitz.Rect(
+                mb.x0 + max(0.0, left),
+                mb.y0 + max(0.0, top),
+                mb.x1 - max(0.0, right),
+                mb.y1 - max(0.0, bottom),
+            )
+            if new_rect.width < 20 or new_rect.height < 20:
+                raise ValueError(f"Crop margins too large for page {p}.")
+            page.set_cropbox(new_rect)
+        return doc.tobytes(deflate=True, garbage=4)
+    finally:
+        doc.close()
+
+
+def remove_metadata(pdf_bytes: bytes) -> bytes:
+    """Remove document metadata and XMP metadata from a PDF."""
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        doc.set_metadata({})
+        try:
+            doc.del_xml_metadata()
+        except Exception:
+            pass
+        return doc.tobytes(deflate=True, garbage=4, clean=True)
+    finally:
+        doc.close()
+
+
+def add_image_to_pdf(
+    pdf_bytes: bytes,
+    image_bytes: bytes,
+    page_number: int = 1,
+    x: float = 50,
+    y: float = 50,
+    width: float = 150,
+    height: float = 0,
+) -> bytes:
+    """Overlay an image or signature onto a PDF page (preserving PNG transparency)."""
+    from PIL import Image
+
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        total = len(doc)
+        if page_number < 1 or page_number > total:
+            raise ValueError(f"Page {page_number} out of range. PDF has {total} pages.")
+
+        img = Image.open(io.BytesIO(image_bytes))
+        iw, ih = img.size
+        if height <= 0 and iw > 0:
+            height = width * (ih / iw)
+
+        # Save as PNG to preserve transparency
+        buf = io.BytesIO()
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGBA")
+        img.save(buf, format="PNG")
+
+        page = doc[page_number - 1]
+        rect = fitz.Rect(x, y, x + width, y + height)
+        page.insert_image(rect, stream=buf.getvalue())
+        return doc.tobytes(deflate=True, garbage=4)
+    finally:
+        doc.close()

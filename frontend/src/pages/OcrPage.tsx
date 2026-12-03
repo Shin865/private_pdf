@@ -13,9 +13,9 @@ import type { OcrPdfResult, OcrImageResult, OcrStatus } from '../types';
 type OcrMode = 'pdf' | 'image';
 
 const languages = [
-  { value: 'eng', label: 'English' },
-  { value: 'ind', label: 'Indonesian' },
-  { value: 'eng+ind', label: 'English + Indonesian' },
+  { value: 'eng', label: 'Bahasa Inggris' },
+  { value: 'ind', label: 'Bahasa Indonesia' },
+  { value: 'eng+ind', label: 'Inggris + Indonesia' },
 ];
 
 export default function OcrPage() {
@@ -31,7 +31,7 @@ export default function OcrPage() {
   useEffect(() => {
     getOcrStatus()
       .then(setOcrStatus)
-      .catch(() => setOcrStatus({ available: false, engine: 'Tesseract', message: 'Cannot connect to backend' }));
+      .catch(() => setOcrStatus({ available: false, engine: 'Tesseract', message: 'Tidak dapat terhubung ke layanan backend' }));
   }, []);
 
   const handleFileSelected = (files: File[]) => {
@@ -55,7 +55,7 @@ export default function OcrPage() {
         setImageResult(res);
       }
     } catch (e: any) {
-      setError(e.message || 'OCR processing failed');
+      setError(e.message || 'Proses OCR gagal dijalankan.');
     } finally {
       setLoading(false);
     }
@@ -84,9 +84,9 @@ export default function OcrPage() {
             🔍
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white m-0">OCR Tools</h1>
+            <h1 className="text-2xl font-bold text-white m-0">Alat OCR</h1>
             <p className="text-sm text-[var(--color-dark-300)] m-0">
-              Extract text from scanned PDFs and images
+              Ekstrak teks dari PDF hasil pemindaian (scan) dan gambar secara offline
             </p>
           </div>
         </div>
@@ -140,7 +140,7 @@ export default function OcrPage() {
               : 'text-[var(--color-dark-300)] hover:text-white border border-transparent'
           }`}
         >
-          🖼️ OCR Image
+          🖼️ OCR Gambar
         </button>
       </div>
 
@@ -150,11 +150,11 @@ export default function OcrPage() {
           onFilesSelected={handleFileSelected}
           accept={mode === 'pdf' ? '.pdf' : '.jpg,.jpeg,.png,.bmp,.webp,.tiff'}
           multiple={false}
-          label={mode === 'pdf' ? 'Drop a PDF file here' : 'Drop an image file here'}
+          label={mode === 'pdf' ? 'Seret dan letakkan berkas PDF di sini' : 'Seret dan letakkan berkas gambar di sini'}
           description={
             mode === 'pdf'
-              ? 'Make scanned PDF searchable with text layer'
-              : 'Extract text from image using OCR'
+              ? 'Jadikan PDF hasil scan dapat dicari dan disalin teksnya'
+              : 'Ekstrak teks dari gambar menggunakan OCR'
           }
         />
       )}
@@ -180,14 +180,14 @@ export default function OcrPage() {
                 onClick={handleReset}
                 className="text-xs text-[var(--color-dark-300)] hover:text-white transition-colors"
               >
-                Change file
+                Ganti berkas
               </button>
             </div>
           </div>
 
           {/* Language selection */}
           <div className="glass rounded-2xl p-6">
-            <h3 className="text-sm font-semibold text-white mb-4">OCR Language</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Bahasa OCR</h3>
             <div className="flex gap-3">
               {languages.map((lang) => (
                 <button
@@ -212,7 +212,7 @@ export default function OcrPage() {
                 {error}
               </div>
             )}
-            {loading && <ProgressBar progress={50} label="Processing OCR..." />}
+            {loading && <ProgressBar progress={50} label="Menjalankan proses OCR..." />}
             <button
               onClick={handleProcess}
               disabled={loading || (ocrStatus !== null && !ocrStatus.available)}
@@ -224,10 +224,10 @@ export default function OcrPage() {
               }}
             >
               {loading
-                ? 'Processing...'
+                ? 'Sedang memproses...'
                 : mode === 'pdf'
-                  ? 'Make PDF Searchable'
-                  : 'Extract Text from Image'}
+                  ? 'Buat PDF Dapat Dicari'
+                  : 'Ekstrak Teks dari Gambar'}
             </button>
           </div>
         </div>
@@ -247,19 +247,19 @@ export default function OcrPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-1">OCR Complete!</h3>
+          <h3 className="text-lg font-semibold text-white mb-1">OCR Selesai!</h3>
           <p className="text-sm text-[var(--color-dark-300)] mb-6">
-            Searchable PDF • {formatFileSize(pdfResult.size)}
+            PDF Dapat Dicari • {formatFileSize(pdfResult.size)}
           </p>
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => downloadFile(pdfResult.file_id, pdfResult.filename)}
               className="btn-primary"
             >
-              ⬇ Download {pdfResult.filename}
+              ⬇ Unduh {pdfResult.filename}
             </button>
             <button onClick={handleReset} className="btn-secondary">
-              Process More
+              Proses Berkas Lain
             </button>
           </div>
         </div>
@@ -270,10 +270,10 @@ export default function OcrPage() {
         <div className="mt-6 space-y-4 animate-slide-up">
           <div className="glass rounded-2xl p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-white m-0">Extracted Text</h3>
+              <h3 className="text-sm font-semibold text-white m-0">Hasil Teks Terekstrak</h3>
               <div className="flex items-center gap-3">
                 <span className="text-xs text-[var(--color-dark-400)]">
-                  Confidence: {imageResult.confidence}%
+                  Akurasi: {imageResult.confidence}%
                 </span>
                 <button
                   onClick={() => {
@@ -281,19 +281,19 @@ export default function OcrPage() {
                   }}
                   className="text-xs text-[var(--color-accent-cyan)] hover:text-[var(--color-accent-cyan)]/80 transition-colors"
                 >
-                  📋 Copy
+                  📋 Salin
                 </button>
               </div>
             </div>
             <div className="bg-[var(--color-dark-800)] rounded-xl p-4 max-h-96 overflow-y-auto">
               <pre className="text-sm text-[var(--color-dark-100)] whitespace-pre-wrap font-mono m-0 leading-relaxed">
-                {imageResult.text || '[No text detected]'}
+                {imageResult.text || '[Tidak ada teks yang terdeteksi]'}
               </pre>
             </div>
           </div>
           <div className="text-center">
             <button onClick={handleReset} className="btn-secondary">
-              Process More
+              Proses Berkas Lain
             </button>
           </div>
         </div>

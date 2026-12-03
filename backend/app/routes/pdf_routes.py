@@ -2,6 +2,7 @@
 PDF manipulation API routes.
 Handles merge, split, extract, delete, reorder, rotate, compress, watermark, page numbers, thumbnails.
 """
+import asyncio
 import json
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from fastapi.responses import Response
@@ -9,6 +10,7 @@ from typing import Optional
 from app.services import pdf_service
 from app.services.file_manager import FileManager
 from app.utils.validators import validate_upload_file, validate_pdf_content
+from app.config import ALLOWED_IMAGE_EXTENSIONS
 
 router = APIRouter()
 
@@ -315,3 +317,150 @@ async def get_all_thumbnails(
         })
 
     return {"page_count": total_pages, "thumbnails": thumbnails}
+
+
+@router.post("/protect")
+async def protect_pdf(
+    file: UploadFile = File(...),
+    password: str = Form(...),
+    owner_password: Optional[str] = Form(None),
+    allow_print: bool = Form(True),
+    allow_copy: bool = Form(False),
+    allow_modify: bool = Form(False),
+):
+    """Encrypt PDF with password protection."""
+    content = await validate_upload_file(file, {".pdf"})
+    validate_pdf_content(content)
+
+    try:
+        result = await asyncio.to_thread(
+            pdf_service.protect_pdf,
+            content, password, owner_password, allow_print, allow_copy, allow_modify,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to protect PDF: {str(e)}")
+
+    file_id, _ = FileManager.save_output(result, ".pdf")
+    return {
+        "file_id": file_id,
+        "filename": "protected.pdf",
+        "size": len(result),
+        "download_url": f"/api/files/download/{file_id}",
+    }
+
+
+@router.post("/unlock")
+async def unlock_pdf(
+    file: UploadFile = File(...),
+    password: str = Form(...),
+):
+    """Decrypt a password-protected PDF."""
+    content = await validate_upload_file(file, {".pdf"})
+    validate_pdf_content(content, allow_encrypted=True)
+
+    try:
+        result = await asyncio.to_thread(pdf_service.unlock_pdf, content, password)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to unlock PDF: {str(e)}")
+
+    file_id, _ = FileManager.save_output(result, ".pdf")
+    return {
+        "file_id": file_id,
+        "filename": "unlocked.pdf",
+        "size": len(result),
+        "download_url": f"/api/files/download/{file_id}",
+    }
+
+
+@router.post("/crop")
+async def crop_pdf(
+    file: UploadFile = File(...),
+    left: float = Form(0),
+    top: float = Form(0),
+    right: float = Form(0),
+    bottom: float = Form(0),
+    pages: Optional[str] = Form(None),
+):
+    """Crop PDF page margins (in points)."""
+    content = await validate_upload_file(file, {".pdf"})
+    validate_pdf_content(content)
+
+    page_list = None
+    if pages:
+        try:
+            page_list = json.loads(pages)
+        except json.JSONDecodeError:
+            raise HTTPException(status_code=400, detail="Invalid pages format")
+
+    try:
+        result = await asyncio.to_thread(pdf_service.crop_pdf, content, left, top, right, bottom, page_list)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to crop PDF: {str(e)}")
+
+    file_id, _ = FileManager.save_output(result, ".pdf")
+    return {
+        "file_id": file_id,
+        "filename": "cropped.pdf",
+        "size": len(result),
+        "download_url": f"/api/files/download/{file_id}",
+    }
+
+
+@router.post("/remove-metadata")
+async def remove_metadata(file: UploadFile = File(...)):
+    """Remove all metadata from a PDF."""
+    content = await validate_upload_file(file, {".pdf"})
+    validate_pdf_content(content)
+
+    try:
+        result = await asyncio.to_thread(pdf_service.remove_metadata, content)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to remove metadata: {str(e)}")
+
+    file_id, _ = FileManager.save_output(result, ".pdf")
+    return {
+        "file_id": file_id,
+        "filename": "clean_metadata.pdf",
+        "size": len(result),
+        "download_url": f"/api/files/download/{file_id}",
+    }
+
+
+@router.post("/add-image")
+async def add_image_to_pdf(
+    file: UploadFile = File(...),
+    image: UploadFile = File(...),
+    page_number: int = Form(1),
+    x: float = Form(50),
+    y: float = Form(50),
+    width: float = Form(150),
+    height: float = Form(0),
+):
+    """Overlay an image or signature onto a PDF page."""
+    pdf_content = await validate_upload_file(file, {".pdf"})
+    validate_pdf_content(pdf_content)
+    img_content = await validate_upload_file(image, ALLOWED_IMAGE_EXTENSIONS)
+
+    try:
+        result = await asyncio.to_thread(
+            pdf_service.add_image_to_pdf,
+            pdf_content, img_content, page_number, x, y, width, height,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to add image: {str(e)}")
+
+    file_id, _ = FileManager.save_output(result, ".pdf")
+    return {
+        "file_id": file_id,
+        "filename": "signed.pdf",
+        "size": len(result),
+        "download_url": f"/api/files/download/{file_id}",
+    }

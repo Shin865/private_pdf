@@ -1,29 +1,37 @@
 import { Link, useLocation } from 'react-router-dom';
+import { ID_TEXT } from '../i18n/id';
 
 const navSections = [
   {
-    title: 'PDF Organizer',
+    title: ID_TEXT.nav.sections.organizer,
     items: [
-      { path: '/', label: 'Home', icon: '🏠' },
-      { path: '/merge', label: 'Merge', icon: '📄' },
-      { path: '/split', label: 'Split', icon: '✂️' },
-      { path: '/compress', label: 'Compress', icon: '🗜️' },
-      { path: '/rotate', label: 'Rotate', icon: '🔄' },
-      { path: '/pages', label: 'Pages', icon: '📑' },
-      { path: '/watermark', label: 'Watermark', icon: '💧' },
+      { path: '/', label: ID_TEXT.nav.items.home, icon: '🏠' },
+      { path: '/merge', label: ID_TEXT.nav.items.merge, icon: '📄' },
+      { path: '/split', label: ID_TEXT.nav.items.split, icon: '✂️' },
+      { path: '/compress', label: ID_TEXT.nav.items.compress, icon: '🗜️' },
+      { path: '/rotate', label: ID_TEXT.nav.items.rotate, icon: '🔄' },
+      { path: '/pages', label: ID_TEXT.nav.items.pages, icon: '📑' },
+      { path: '/watermark', label: ID_TEXT.nav.items.watermark, icon: '💧' },
+      { path: '/security', label: ID_TEXT.nav.items.security, icon: '🔒' },
     ],
   },
   {
-    title: 'Converter',
+    title: ID_TEXT.nav.sections.converter,
     items: [
-      { path: '/convert', label: 'PDF ↔ Image', icon: '🖼️' },
-      { path: '/pdf-to-office', label: 'PDF → Office', icon: '📋' },
+      { path: '/convert', label: ID_TEXT.nav.items.convert, icon: '🖼️' },
+      { path: '/pdf-to-office', label: ID_TEXT.nav.items.pdfToOffice, icon: '📋' },
     ],
   },
   {
-    title: 'OCR',
+    title: ID_TEXT.nav.sections.ocr,
     items: [
-      { path: '/ocr', label: 'OCR Tools', icon: '🔍' },
+      { path: '/ocr', label: ID_TEXT.nav.items.ocr, icon: '🔍' },
+    ],
+  },
+  {
+    title: ID_TEXT.nav.sections.info,
+    items: [
+      { path: '/riwayat', label: ID_TEXT.nav.items.history, icon: '🕒' },
     ],
   },
 ];
@@ -33,27 +41,30 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex">
-      {/* Sidebar */}
+      {/* Bilah Sisi */}
       <aside className="w-64 bg-[var(--color-dark-800)] border-r border-[var(--color-dark-600)] flex flex-col fixed h-full z-20">
-        {/* Logo */}
         <div className="p-6 border-b border-[var(--color-dark-600)]">
           <Link to="/" className="flex items-center gap-3 no-underline">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg"
-              style={{ background: 'linear-gradient(135deg, var(--color-accent-cyan), var(--color-accent-violet))' }}>
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-lg"
+              style={{ background: 'linear-gradient(135deg, var(--color-accent-cyan), var(--color-accent-violet))' }}
+            >
               📄
             </div>
             <div>
-              <h1 className="text-base font-bold text-white m-0">PDF Tool</h1>
-              <p className="text-[10px] text-[var(--color-dark-300)] m-0 tracking-wider uppercase">Local Toolbox</p>
+              <h1 className="text-base font-bold text-white m-0">{ID_TEXT.app.name}</h1>
+              <p className="text-[10px] text-[var(--color-dark-300)] m-0 tracking-wider uppercase">
+                {ID_TEXT.app.tagline}
+              </p>
             </div>
           </Link>
         </div>
 
-        {/* Navigation */}
+        {/* Navigasi */}
         <nav className="flex-1 py-4 px-3 overflow-y-auto">
           {navSections.map((section, sectionIdx) => (
             <div key={section.title} className={sectionIdx > 0 ? 'mt-5' : ''}>
-              {section.title !== 'PDF Organizer' && (
+              {section.title !== ID_TEXT.nav.sections.organizer && (
                 <div className="px-4 mb-2">
                   <span className="text-[10px] font-semibold text-[var(--color-dark-400)] uppercase tracking-widest">
                     {section.title}
@@ -83,19 +94,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
 
-        {/* Footer */}
         <div className="p-4 border-t border-[var(--color-dark-600)]">
           <p className="text-[10px] text-[var(--color-dark-400)] text-center m-0">
-            v0.2.0 • Localhost Only
+            {ID_TEXT.app.version}
           </p>
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Konten Utama */}
       <main className="flex-1 ml-64">
-        <div className="max-w-6xl mx-auto p-8">
-          {children}
-        </div>
+        <div className="max-w-6xl mx-auto p-8">{children}</div>
       </main>
     </div>
   );
